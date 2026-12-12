@@ -139,7 +139,7 @@ spec:
         "kubernetes.io/os": linux
       containers:
         - name: order-service
-          image: ramymohamed/order-service:lab8 # Custom image for order service
+          image: husseindawod1/order-service-image:v1 # Custom image for order service
           imagePullPolicy: Always
           ports:
             - containerPort: 3000 # Order service listens on this port
@@ -234,7 +234,7 @@ spec:
         "kubernetes.io/os": linux
       containers:
         - name: makeline-service
-          image: ramymohamed/makeline-service:lab8 # Custom Makeline service image
+          image: husseindawod1/makeline-service-image:v1 # Custom Makeline service image
           imagePullPolicy: Always
           ports:
             - containerPort: 3001 # Makeline service listens on this port
@@ -314,7 +314,7 @@ spec:
         "kubernetes.io/os": linux
       containers:
         - name: product-service
-          image: ramymohamed/product-service:lab8 # Custom product service image
+          image: husseindawod1/product-service-image:v1 # Custom product service image
           imagePullPolicy: Always
           ports:
             - containerPort: 3002 # Product service listens on this port
@@ -376,7 +376,7 @@ spec:
         "kubernetes.io/os": linux
       containers:
         - name: store-front
-          image: ramymohamed/store-front:lab8 # Front-end store application
+          image: husseindawod1/store-front-image:v1 # Front-end store application
           imagePullPolicy: Always
           ports:
             - containerPort: 8080 # Front-end app port
@@ -447,7 +447,7 @@ spec:
         "kubernetes.io/os": linux
       containers:
         - name: store-admin
-          image: ramymohamed/store-admin:lab8 # Admin interface for store
+          image: husseindawod1/store-admin-image:v1 # Admin interface for store
           imagePullPolicy: Always
           ports:
             - containerPort: 8081 # Admin app port
@@ -518,7 +518,7 @@ spec:
         "kubernetes.io/os": linux
       containers:
         - name: ai-service
-          image: ramymohamed/ai-service:lab8
+          image: husseindawod1/ai-service-image:v1
           imagePullPolicy: Always
           ports:
             - containerPort: 5001
