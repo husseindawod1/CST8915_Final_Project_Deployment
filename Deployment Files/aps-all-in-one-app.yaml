@@ -1,124 +1,18 @@
 # StatefulSet for MongoDB
-apiVersion: apps/v1
-kind: StatefulSet
-metadata:
-  name: mongodb
-spec:
-  serviceName: mongodb
-  replicas: 1 # Number of MongoDB replicas
-  selector:
-    matchLabels:
-      app: mongodb # Labels to match for this StatefulSet
-  template:
-    metadata:
-      labels:
-        app: mongodb # Pod label for identification
-    spec:
-      nodeSelector:
-        "kubernetes.io/os": linux # Run only on Linux nodes
-      containers:
-        - name: mongodb
-          image: mongo:8.0.38 # MongoDB container image version
-          ports:
-            - containerPort: 27017 # Default MongoDB port
-              name: mongodb
-          resources: # Resource requests and limits for MongoDB
-            requests:
-              cpu: 100m # Minimum CPU
-              memory: 256Mi # Minimum Memory
-            limits:
-              cpu: 500m # Maximum CPU
-              memory: 1024Mi # Maximum Memory
-          startupProbe:
-            exec:
-              command: ["mongosh", "--quiet", "--norc", "--eval", "quit(db.adminCommand({ping: 1}).ok === 1 ? 0 : 1)"]
-            timeoutSeconds: 10
-            periodSeconds: 10
-            failureThreshold: 18
-          livenessProbe:
-            tcpSocket:
-              port: mongodb
-            timeoutSeconds: 3
-            periodSeconds: 20
+
+
 ---
 # Service to expose MongoDB
-apiVersion: v1
-kind: Service
-metadata:
-  name: mongodb
-spec:
-  ports:
-    - port: 27017 # MongoDB service port
-  selector:
-    app: mongodb # Target pods with label `app: mongodb`
-  type: ClusterIP # Internal cluster service
+
+
 ---
 # StatefulSet for RabbitMQ
-apiVersion: apps/v1
-kind: StatefulSet
-metadata:
-  name: rabbitmq
-spec:
-  serviceName: rabbitmq # Headless service for RabbitMQ
-  replicas: 1 # Single replica
-  selector:
-    matchLabels:
-      app: rabbitmq
-  template:
-    metadata:
-      labels:
-        app: rabbitmq
-    spec:
-      nodeSelector:
-        "kubernetes.io/os": linux
-      containers:
-        - name: rabbitmq
-          image: rabbitmq:3-management # RabbitMQ image with management UI
-          ports:
-            - containerPort: 5672 # AMQP protocol port
-              name: rabbitmq-amqp
-            - containerPort: 15672 # HTTP management UI port
-              name: rabbitmq-http
-          env: # Environment variables for RabbitMQ
-            - name: RABBITMQ_DEFAULT_USER
-              value: "username" # Default username
-            - name: RABBITMQ_DEFAULT_PASS
-              value: "password" # Default password
-          resources: # Resource limits and requests
-            requests:
-              cpu: 10m
-              memory: 128Mi
-            limits:
-              cpu: 250m
-              memory: 256Mi
-          volumeMounts: # Mount configuration for RabbitMQ plugins
-            - name: rabbitmq-enabled-plugins
-              mountPath: /etc/rabbitmq/enabled_plugins
-              subPath: enabled_plugins
-      volumes:
-        - name: rabbitmq-enabled-plugins
-          configMap:
-            name: rabbitmq-enabled-plugins
-            items:
-              - key: rabbitmq_enabled_plugins
-                path: enabled_plugins
+
+
 ---
 # Service for RabbitMQ
-apiVersion: v1
-kind: Service
-metadata:
-  name: rabbitmq
-spec:
-  selector:
-    app: rabbitmq
-  ports:
-    - name: rabbitmq-amqp
-      port: 5672
-      targetPort: 5672
-    - name: rabbitmq-http
-      port: 15672
-      targetPort: 15672
-  type: ClusterIP
+
+
 ---
 # Deployment for Order Service
 apiVersion: apps/v1
@@ -156,6 +50,8 @@ spec:
               value: "orders"
             - name: FASTIFY_ADDRESS
               value: "0.0.0.0"
+            - name: AZURE_SERVICEBUS_CONNECTION_STRING
+              value: "Endpoint=sb://final-project-cst8915-service-bus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=vGYnI2XoGDxiBWTb9NDYdqoqbTTT/Z9KX+ASbHxQX7g="
           resources: # Resource allocation
             requests:
               cpu: 1m
@@ -248,7 +144,7 @@ spec:
             - name: ORDER_QUEUE_NAME
               value: "orders"
             - name: ORDER_DB_URI
-              value: "mongodb://mongodb:27017" # MongoDB connection string
+              value: "mongodb+srv://dbuser7wtwno:<password>@8915-docdb-cluster-20261212-2344.global.mongocluster.cosmos.azure.com/?tls=true&authMechanism=SCRAM-SHA-256&retrywrites=false&maxIdleTimeMS=120000" # MongoDB connection string
             - name: ORDER_DB_NAME
               value: "orderdb" # Database name
             - name: ORDER_DB_COLLECTION_NAME
